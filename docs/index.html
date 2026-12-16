@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denn's Launcher – eigener Startbildschirm für Fire TV</title>
+<meta name="description" content="Eigener Launcher für Fire TV mit Manager für Windows und Android: Apps sortieren und ausblenden, Hintergrund ändern, Denn's IPTV installieren.">
+<link rel="icon" href="logo.png" type="image/png">
+<style>
+  :root{--bg:#05060d;--glass:rgba(24,26,43,.7);--line:rgba(255,255,255,.12);--text:#f5f6fd;--muted:#a3a7cb;--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ec4899}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(ellipse at 0% 100%,#0b2e36 0,transparent 55%),radial-gradient(ellipse at 100% 0%,#261b4b 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--cyan)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header{display:flex;align-items:center;gap:12px;padding:20px 0}
+  header img{width:56px;height:56px}
+  .brand{font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+  .brand span{font-weight:300;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:.3em}
+  nav{margin-left:auto;display:flex;gap:18px;font-size:15px}
+  nav a{color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--text)}
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:56px 0 40px}
+  .hero img{width:min(100%,400px);justify-self:center;filter:drop-shadow(0 0 24px rgba(139,92,246,.35))}
+  h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:0 0 16px}
+  .grad{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:18px;margin:0 0 24px}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--cyan);margin-bottom:18px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:999px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(90deg,#0e9db5,#7c4deb,#d6337f)}
+  .btn.ghost{background:var(--glass);border:1px solid var(--line)}
+  .btns{display:flex;flex-wrap:wrap;gap:12px}
+  section{padding:40px 0}
+  h2{font-size:28px;margin:0 0 8px;display:flex;align-items:center;gap:12px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:10px}
+  .card h3 .ic{width:30px;height:30px}
+  h2 .ic{width:36px;height:36px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .dl{display:flex;flex-direction:column;gap:10px}
+  .best{background:var(--glass);border:1px solid var(--violet);border-radius:20px;padding:22px;margin-bottom:22px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;box-shadow:0 0 40px rgba(139,92,246,.2)}
+  .best small{color:var(--muted)}
+  .dl a{display:flex;justify-content:space-between;gap:12px;align-items:center;text-decoration:none;color:var(--text);background:rgba(8,9,20,.6);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  .dl a:hover{border-color:var(--cyan)}
+  .dl small{color:var(--muted)}
+  ol{padding-left:20px;color:var(--muted)} ol li{margin:6px 0} ol b{color:var(--text)}
+  code{background:rgba(255,255,255,.08);border-radius:6px;padding:1px 6px;font-size:14px}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;color:var(--muted);font-size:14px}
+  .shots{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+  .shots figure{margin:0;flex:0 1 calc((100% - 32px)/3);min-width:280px}
+  .shots a{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;line-height:0}
+  .shots a:hover{border-color:var(--cyan)}
+  .shots img{width:100%;height:auto}
+  .shots figcaption{color:var(--muted);font-size:14px;margin-top:8px;text-align:center}
+  @media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center;padding-top:24px}.hero img{order:-1;width:240px}.btns{justify-content:center}nav{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="">
+    <div class="brand">Denn's<span>Launcher</span></div>
+    <nav><a href="#bilder">Bilder</a><a href="#funktionen">Funktionen</a><a href="#download">Download</a><a href="#firetv">Einrichten</a><a href="https://github.com/Cooper81/Denn-s-Launcher">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="pill">APPS SORTIEREN · HINTERGRUND · AUSBLENDEN</div>
+      <h1>Dein Fire TV, <span class="grad">dein</span> Startbildschirm.</h1>
+      <p class="lead">Ein eigener Launcher für Fire TV mit Manager für Windows und Android, der alles per WLAN einrichtet.</p>
+      <div class="btns">
+        <a class="btn" id="heroBtn" href="#download">Herunterladen</a>
+        <a class="btn ghost" href="https://github.com/Cooper81/Denn-s-Launcher">Quellcode</a>
+      </div>
+    </div>
+    <img src="logo.png" alt="Logo von Denn's Launcher">
+  </div>
+
+  <section id="bilder">
+    <h2><img class="ic" src="icons/bilder.png" alt="">So sieht es aus</h2>
+    <p class="sub">Der Launcher auf dem Fire TV und der Manager am PC.</p>
+    <div class="shots">
+      <figure><a href="screenshots/launcher.png"><img src="screenshots/launcher.png" alt="Launcher mit App-Kacheln" loading="lazy"></a><figcaption>Launcher auf dem Fire TV</figcaption></figure>
+      <figure><a href="screenshots/manager-windows.png"><img src="screenshots/manager-windows.png" alt="Launcher Manager unter Windows" loading="lazy"></a><figcaption>Launcher Manager für Windows</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="funktionen">
+    <h2><img class="ic" src="icons/funktionen.png" alt="">Funktionen</h2>
+    <p class="sub">Alles Nötige, ohne Werbung.</p>
+    <div class="grid">
+      <div class="card"><h3><img class="ic" src="icons/dpad.png" alt="">Komplett per Fernbedienung</h3><p>Apps verschieben, ausblenden und deinstallieren über die Menü-Taste.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/bilder.png" alt="">Eigener Hintergrund</h3><p>Vorlagen oder ein eigenes Bild vom PC oder Handy.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/handy.png" alt="">Ohne PC</h3><p>Die Android-App richtet das Fire TV direkt vom Handy aus ein.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/download.png" alt="">Denn's IPTV</h3><p>Installiert immer die neueste Version der IPTV-App.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/profile.png" alt="">App-Verwaltung</h3><p>Apps mit Namen auflisten, deinstallieren und eigene APKs installieren.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/leicht.png" alt="">Leicht</h3><p>Läuft ab Fire OS 5, sammelt und sendet keine Daten.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2><img class="ic" src="icons/download.png" alt="">Download</h2>
+    <p class="sub" id="ver">Aktuelle Version von GitHub.</p>
+    <div class="dl" id="links">
+      <a data-key="phone" href="https://github.com/Cooper81/Denn-s-Launcher/releases/latest/download/DennLauncherManager-Handy.apk"><span>Android-Handy<br><small>Manager mit Launcher, ab Android 7</small></span><span>APK</span></a>
+      <a data-key="win" href="https://github.com/Cooper81/Denn-s-Launcher/releases/latest/download/DennLauncher-Setup.exe"><span>Windows<br><small>Installationsprogramm (nicht signiert)</small></span><span>EXE</span></a>
+      <a data-key="tv" href="https://github.com/Cooper81/Denn-s-Launcher/releases/latest/download/DennsLauncher.apk"><span>Nur der Launcher<br><small>Zum direkten Installieren auf dem Fire TV</small></span><span>APK</span></a>
+    </div>
+  </section>
+
+  <section id="firetv">
+    <h2><img class="ic" src="icons/firetv.png" alt="">Einrichten</h2>
+    <p class="sub">Handy oder PC und Fire TV müssen im selben WLAN sein.</p>
+    <ol>
+      <li><b>Einstellungen → Mein Fire TV → Entwickleroptionen:</b> „ADB-Debugging“ und „Apps unbekannter Herkunft“ einschalten.</li>
+      <li>Manager öffnen, IP-Adresse des Fire TV eintragen und auf <b>Verbinden</b> gehen.</li>
+      <li>Am Fire TV die Anfrage mit <b>Immer zulassen</b> bestätigen.</li>
+      <li><b>Launcher installieren</b>, optional <b>Launcher aktivieren</b>. Fertig.</li>
+    </ol>
+  </section>
+
+  <section id="hinweis">
+    <h2><img class="ic" src="icons/hinweis.png" alt="">Gut zu wissen</h2>
+    <p class="sub">Die Home-Taste lässt Amazon nicht auf jedem Gerät umleiten. Wo es klappt, geschieht das per Bedienungshilfe-Dienst mit ca. 5 Sekunden Verzögerung, sonst startet man den Launcher aus der App-Liste. Denn's IPTV braucht Android 7 oder neuer.</p>
+  </section>
+
+  <footer>
+    © 2026 Cooper81 · <a href="https://github.com/Cooper81/Denn-s-Launcher">Quellcode auf GitHub</a> · <a href="https://github.com/Cooper81/Denn-s-Launcher/issues">Fehler melden</a>
+  </footer>
+</div>
+<script>
+  // Passende Datei für das Gerät auf den oberen Button legen, Version anzeigen.
+  var ua = navigator.userAgent || '';
+  var key = /AFT[A-Z0-9]+/.test(ua) ? 'tv' : /Android/.test(ua) ? 'phone' : /Windows/.test(ua) ? 'win' : null;
+  if (key) {
+    var link = document.querySelector('#links a[data-key="' + key + '"]');
+    var hero = document.getElementById('heroBtn');
+    hero.href = link.href;
+    hero.textContent = 'Für ' + {tv: 'Fire TV', phone: 'Android', win: 'Windows'}[key] + ' herunterladen';
+    link.style.borderColor = 'var(--violet)';
+  }
+  fetch('https://api.github.com/repos/Cooper81/Denn-s-Launcher/releases/latest')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) { if (rel) document.getElementById('ver').textContent = 'Aktuelle Version: ' + rel.tag_name; })
+    .catch(function () {});
+</script>
+</body>
+</html>

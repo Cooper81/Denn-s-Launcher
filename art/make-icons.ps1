@@ -1,4 +1,4 @@
-# Erzeugt alle Logo-/Icon-Dateien: art\logo-launcher.webp (Launcher), art\logo.webp (Manager)
+# Erzeugt alle Logo-/Icon-Dateien: art\logo-launcher.png (Launcher), art\logo.png (Manager)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
 Add-Type -ReferencedAssemblies PresentationCore, WindowsBase, System.Xaml -TypeDefinition @'
@@ -83,15 +83,15 @@ public static class LogoTool {
   public static void Run(string root) {
     BitmapSource square; Color fill; byte[] logo, icon, banner;
 
-    // Launcher: art\logo-launcher.webp
-    Make(Path.Combine(root, @"art\logo-launcher.webp"), out square, out fill, out logo, out icon, out banner);
+    // Launcher: art\logo-launcher.png
+    Make(Path.Combine(root, @"art\logo-launcher.png"), out square, out fill, out logo, out icon, out banner);
     var lres = Path.Combine(root, @"launcher-android\app\src\main\res");
     Android(lres, logo, icon);
     Directory.CreateDirectory(lres + @"\drawable-xhdpi");
     File.WriteAllBytes(lres + @"\drawable-xhdpi\banner.png", banner);
 
-    // Manager (Android und Windows): art\logo.webp
-    Make(Path.Combine(root, @"art\logo.webp"), out square, out fill, out logo, out icon, out banner);
+    // Manager (Android und Windows): art\logo.png
+    Make(Path.Combine(root, @"art\logo.png"), out square, out fill, out logo, out icon, out banner);
     Android(Path.Combine(root, @"manager-android\app\src\main\res"), logo, icon);
     File.WriteAllBytes(Path.Combine(root, @"windows\logo.png"), logo);
     Ico(Path.Combine(root, @"windows\app.ico"), square, fill);
