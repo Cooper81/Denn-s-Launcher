@@ -55,6 +55,7 @@
   .shots img{width:100%;height:auto}
   .shots figcaption{color:var(--muted);font-size:14px;margin-top:8px;text-align:center}
   @media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center;padding-top:24px}.hero img{order:-1;width:240px}.btns{justify-content:center}nav{display:none}}
+  .shots figure.phone{flex:0 1 280px;min-width:220px}
 </style>
 </head>
 <body>
@@ -80,10 +81,11 @@
 
   <section id="bilder">
     <h2><img class="ic" src="icons/bilder.png" alt="">So sieht es aus</h2>
-    <p class="sub">Der Launcher auf dem Fire TV und der Manager am PC.</p>
+    <p class="sub">Der Launcher auf dem Fire TV und der Manager für PC und Handy.</p>
     <div class="shots">
       <figure><a href="screenshots/launcher.png"><img src="screenshots/launcher.png" alt="Launcher mit App-Kacheln" loading="lazy"></a><figcaption>Launcher auf dem Fire TV</figcaption></figure>
       <figure><a href="screenshots/manager-windows.png"><img src="screenshots/manager-windows.png" alt="Launcher Manager unter Windows" loading="lazy"></a><figcaption>Launcher Manager für Windows</figcaption></figure>
+      <figure class="phone"><a href="screenshots/manager-android.png"><img src="screenshots/manager-android.png" alt="Launcher Manager auf dem Android-Handy" loading="lazy"></a><figcaption>Launcher Manager für Android</figcaption></figure>
     </div>
   </section>
 

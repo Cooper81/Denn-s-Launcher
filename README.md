@@ -25,6 +25,9 @@ der alles per WLAN einrichtet.
     <td width="60%"><img src="docs/screenshots/launcher.png" alt="Launcher mit App-Kacheln auf dem Fire TV"><br><sub>Launcher auf dem Fire TV</sub></td>
     <td width="40%"><img src="docs/screenshots/manager-windows.png" alt="Launcher Manager unter Windows"><br><sub>Launcher Manager für Windows</sub></td>
   </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/screenshots/manager-android.png" alt="Launcher Manager auf dem Android-Handy" width="300"><br><sub>Launcher Manager für Android</sub></td>
+  </tr>
 </table>
 
 ## <img src="docs/icons/funktionen.png" width="28" height="28" align="top" alt=""> Funktionen
