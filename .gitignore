@@ -1,0 +1,19 @@
+# Geheim: Signaturschlüssel niemals einchecken
+signing/
+*.jks
+*.keystore
+keystore.properties
+
+# Werkzeuge und Build-Ergebnisse
+tools/
+dist/
+apk/
+test/
+zum-weitergeben/
+platform-tools/
+**/build/
+**/.gradle/
+local.properties
+*.apk
+*.exe
+/s1.png

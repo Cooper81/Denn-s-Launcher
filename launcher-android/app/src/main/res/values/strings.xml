@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Denn\'s Launcher</string>
+    <string name="redirect_desc">Startet Denn\'s Launcher, wenn die Home-Taste gedrückt wird.</string>
+</resources>
