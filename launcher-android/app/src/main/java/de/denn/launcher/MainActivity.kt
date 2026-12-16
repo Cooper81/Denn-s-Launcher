@@ -30,6 +30,7 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import de.denn.update.Updater
 import java.io.File
 
 class AppEntry(val pkg: String, val label: String, val ri: ResolveInfo, val launch: Intent)
@@ -42,6 +43,8 @@ class MainActivity : Activity() {
     private lateinit var adapter: AppAdapter
     private val apps = ArrayList<AppEntry>()
     private var movingPkg: String? = null
+    private val updater by lazy { Updater(this, "DennsLauncher.apk") }
+    private val updateCheck = Runnable { if (hasWindowFocus() && movingPkg == null) updater.check(manual = false) }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -80,6 +83,13 @@ class MainActivity : Activity() {
         applyBackground()
         loadApps()
         if (movingPkg == null) focusFirstTile()
+        // wie in der IPTV-App: kurz nach dem Start nach Updates schauen
+        rv.postDelayed(updateCheck, 4000)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        rv.removeCallbacks(updateCheck)
     }
 
     /** Cursor auf die erste Kachel oben links (sonst landet er oben auf dem "+"). */
@@ -208,11 +218,12 @@ class MainActivity : Activity() {
     }
 
     private fun showSettingsDialog() {
-        val items = arrayOf("Ausgeblendete Apps (${hiddenApps.size}) …", "Fire-TV-Einstellungen …")
+        val items = arrayOf("Ausgeblendete Apps (${hiddenApps.size}) …", "Fire-TV-Einstellungen …", "Nach Updates suchen …")
         AlertDialog.Builder(this).setTitle("Einstellungen").setItems(items) { _, i ->
             when (i) {
                 0 -> showHiddenDialog()
                 1 -> showSystemSettingsDialog()
+                2 -> updater.check(manual = true)
             }
         }.show()
     }

@@ -21,6 +21,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import dadb.AdbKeyPair
 import dadb.Dadb
+import de.denn.update.Updater
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -56,6 +57,7 @@ class MainActivity : Activity() {
     private lateinit var logScroll: ScrollView
     private val buttons = ArrayList<Button>()
     private var dadb: Dadb? = null
+    private val updater by lazy { Updater(this, "DennLauncherManager-Handy.apk") }
     private val prefs by lazy { getSharedPreferences("mgr", MODE_PRIVATE) }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -104,6 +106,9 @@ class MainActivity : Activity() {
         col.addView(button("Apps anzeigen / deinstallieren", false) { run("Apps laden") { showApps() } }, lp())
         col.addView(button("APK vom Handy installieren ...", false) { pick("*/*", REQ_APK) }, lp())
 
+        col.addView(header("Manager"))
+        col.addView(button("Nach Updates suchen", false) { updater.check(manual = true) }, lp())
+
         logView = TextView(this).apply {
             setTextColor(Color.LTGRAY); textSize = 11f; typeface = Typeface.MONOSPACE
             setPadding(dp(12), dp(8), dp(12), dp(8))
@@ -111,6 +116,7 @@ class MainActivity : Activity() {
         logScroll = ScrollView(this).apply { setBackgroundColor(Color.BLACK); addView(logView) }
         root.addView(logScroll, LinearLayout.LayoutParams(-1, dp(170)))
         setContentView(root)
+        root.postDelayed({ updater.check(manual = false) }, 2000)
     }
 
     private fun lp() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
@@ -237,9 +243,12 @@ class MainActivity : Activity() {
         if (!redirectOn()) cur = if (cur.isEmpty()) SVC else "$cur:$SVC"
         sh("settings put secure enabled_accessibility_services $cur")
         sh("settings put secure accessibility_enabled 1")
+        // damit der Launcher die Weiterleitung nach seinen Updates selbst wieder einschalten kann
+        sh("pm grant $PKG android.permission.WRITE_SECURE_SETTINGS")
     }
 
     private fun disableRedirect() {
+        sh("pm revoke $PKG android.permission.WRITE_SECURE_SETTINGS")
         val keep = services().split(':').filter { it.isNotEmpty() && !isOurs(it) }
         if (keep.isEmpty()) sh("settings delete secure enabled_accessibility_services")
         else sh("settings put secure enabled_accessibility_services " + keep.joinToString(":"))

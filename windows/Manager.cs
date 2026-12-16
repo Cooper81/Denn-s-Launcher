@@ -55,6 +55,7 @@ namespace DennLauncher
             Directory.CreateDirectory(dataDir);
             BuildUi();
             ipBox.Text = ReadSetting("ip", "192.168.");
+            Shown += delegate { SelfUpdate.Check(this, dataDir, false, Log); };
         }
 
         // ------------------------------------------------------------ UI
@@ -94,6 +95,8 @@ namespace DennLauncher
             MakeButton("Liste aktualisieren", 400, 372, 140, delegate { Do("Apps laden", LoadApps); }, false);
             MakeButton("APK installieren ...", 548, 372, 140, delegate { InstallApkDialog(); }, false);
             MakeButton("Deinstallieren", 696, 372, 144, delegate { UninstallSelected(); }, false);
+
+            MakeButton("Nach Updates suchen", 696, 14, 144, delegate { SelfUpdate.Check(this, dataDir, true, Log); }, false);
 
             logBox = new TextBox { Location = new Point(22, 490), Size = new Size(818, 180), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.Black, ForeColor = Color.LightGray, Font = new Font("Consolas", 9f), BorderStyle = BorderStyle.None };
             Controls.Add(logBox);
@@ -286,10 +289,13 @@ namespace DennLauncher
             if (!RedirectEnabled()) cur = cur.Length == 0 ? Svc : cur + ":" + Svc;
             Log(Shell("settings put secure enabled_accessibility_services " + cur));
             Log(Shell("settings put secure accessibility_enabled 1"));
+            // damit der Launcher die Weiterleitung nach seinen Updates selbst wieder einschalten kann
+            Shell("pm grant " + Pkg + " android.permission.WRITE_SECURE_SETTINGS");
         }
 
         void DisableRedirect()
         {
+            Shell("pm revoke " + Pkg + " android.permission.WRITE_SECURE_SETTINGS");
             List<string> keep = new List<string>();
             foreach (string s in Services().Split(':')) if (s.Length > 0 && !IsOurs(s)) keep.Add(s);
             if (keep.Count == 0) Shell("settings delete secure enabled_accessibility_services");

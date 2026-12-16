@@ -44,7 +44,9 @@ Das lässt Amazon nicht auf jedem Gerät zu:
 - Hintergrund: Bild-Symbol oben. Eigene Bilder schickst du im Manager mit **Hintergrund ändern …**.
 
 ## Hinweise
-- Der Launcher sammelt und sendet keine Daten.
+- Der Launcher sammelt keine Daten. Er fragt nur bei GitHub nach neuen Versionen.
+- Updates: Launcher und Manager melden sich selbst, zeigen was neu ist und laden die neue Version
+  nach deiner Bestätigung. Die Suche gibt es auch von Hand („Nach Updates suchen“).
 - Zum Update einfach erneut **Launcher installieren / aktualisieren** klicken.
 - Die Home-Weiterleitung nutzt einen Bedienungshilfe-Dienst von Android. Er liest nur den Namen der
   vordersten App, keine Inhalte.
