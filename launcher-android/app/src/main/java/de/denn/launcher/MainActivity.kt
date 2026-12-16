@@ -20,6 +20,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -78,6 +79,21 @@ class MainActivity : Activity() {
         super.onResume()
         applyBackground()
         loadApps()
+        if (movingPkg == null) focusFirstTile()
+    }
+
+    /** Cursor auf die erste Kachel oben links (sonst landet er oben auf dem "+"). */
+    private fun focusFirstTile() {
+        rv.scrollToPosition(0)
+        // erst nach dem Neuaufbau des Rasters existiert die Kachel
+        rv.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                rv.viewTreeObserver.removeOnPreDrawListener(this)
+                rv.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus()
+                return true
+            }
+        })
+        rv.invalidate()
     }
 
     override fun onNewIntent(intent: Intent?) {
