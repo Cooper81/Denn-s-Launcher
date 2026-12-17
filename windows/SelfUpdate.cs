@@ -13,7 +13,7 @@ namespace DennLauncher
 {
     static class SelfUpdate
     {
-        public const string Version = "1.2.0";
+        public const string Version = "1.3.0";
         const string Latest = "https://api.github.com/repos/Cooper81/Denn-s-Launcher/releases/latest";
         const string Asset = "DennLauncher-Setup.exe";
 

@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force $stage | Out-Null
 & $csc /nologo /target:winexe /out:"$stage\DennLauncherManager.exe" `
   /win32icon:"$root\windows\app.ico" /resource:"$root\windows\logo.png,logo.png" `
   /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Web.Extensions.dll `
-  "$root\windows\Manager.cs" "$root\windows\SelfUpdate.cs"
+  "$root\windows\Manager.cs" "$root\windows\SelfUpdate.cs" "$root\windows\LiveForm.cs"
 if ($LASTEXITCODE) { throw 'Manager-Build fehlgeschlagen' }
 
 $p = Join-Path $root 'apk\launcher.apk'

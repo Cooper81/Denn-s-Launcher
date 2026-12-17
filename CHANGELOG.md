@@ -2,6 +2,11 @@
 
 Jeder Abschnitt heißt wie die Version. Der Text daraus erscheint im Update-Fenster und auf der Release-Seite.
 
+## 1.3.0
+
+- Neu im Windows-Manager: Live-Ansicht des Fire TV. Apps ziehen zum Verschieben, anklicken zum Ausblenden oder Deinstallieren, der Fernseher zeigt jede Änderung sofort
+- Der Launcher ist unverändert, braucht aber Version 1.2.0 oder neuer
+
 ## 1.2.0
 
 - Neu in der Handy-App: Live-Ansicht des Fire TV. Apps gedrückt halten und ziehen zum Verschieben, antippen zum Ausblenden oder Deinstallieren. Der Fernseher zeigt jede Änderung sofort

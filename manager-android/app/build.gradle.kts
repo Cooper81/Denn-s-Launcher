@@ -13,8 +13,8 @@ android {
         applicationId = "de.denn.manager"
         minSdk = 24
         targetSdk = 30       // bewusst 30: keine Scoped-Storage-Hürden auf Fire OS 7/8
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
     }
 
     // Eigener Signaturschlüssel: ../signing/keystore.properties (siehe signing/LIES-MICH.txt)

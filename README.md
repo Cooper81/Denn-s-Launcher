@@ -28,6 +28,9 @@ der alles per WLAN einrichtet.
   <tr>
     <td colspan="2" align="center"><img src="docs/screenshots/manager-android.png" alt="Launcher Manager auf dem Android-Handy" width="260"> <img src="docs/screenshots/live-ansicht.png" alt="Live-Ansicht der Apps auf dem Fire TV" width="260"><br><sub>Launcher Manager für Android, rechts die Live-Ansicht</sub></td>
   </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/screenshots/live-windows.png" alt="Live-Ansicht im Windows-Manager" width="420"><br><sub>Live-Ansicht im Windows-Manager</sub></td>
+  </tr>
 </table>
 
 ## <img src="docs/icons/funktionen.png" width="28" height="28" align="top" alt=""> Funktionen
@@ -36,7 +39,7 @@ der alles per WLAN einrichtet.
 | --- | --- |
 | <img src="docs/icons/dpad.png" width="22" height="22" align="top" alt=""> **Komplett per Fernbedienung** | Apps verschieben, ausblenden und deinstallieren über die Menü-Taste. |
 | <img src="docs/icons/bilder.png" width="22" height="22" align="top" alt=""> **Eigener Hintergrund** | Vorlagen oder ein eigenes Bild vom PC oder Handy. |
-| <img src="docs/icons/dpad.png" width="22" height="22" align="top" alt=""> **Live-Ansicht** | In der Handy-App Apps per Ziehen verschieben, ausblenden oder deinstallieren, der Fernseher zeigt es sofort. |
+| <img src="docs/icons/dpad.png" width="22" height="22" align="top" alt=""> **Live-Ansicht** | In Handy-App und Windows-Manager Apps per Ziehen verschieben, ausblenden oder deinstallieren, der Fernseher zeigt es sofort. |
 | <img src="docs/icons/handy.png" width="22" height="22" align="top" alt=""> **Ohne PC** | Die Android-App richtet das Fire TV direkt vom Handy aus ein. |
 | <img src="docs/icons/download.png" width="22" height="22" align="top" alt=""> **Denn's IPTV** | Installiert immer die neueste Version der IPTV-App. |
 | <img src="docs/icons/profile.png" width="22" height="22" align="top" alt=""> **App-Verwaltung** | Apps mit Namen auflisten, deinstallieren, eigene APKs installieren. |

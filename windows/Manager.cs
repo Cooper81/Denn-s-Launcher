@@ -90,13 +90,14 @@ namespace DennLauncher
 
             // Rechte Spalte: Apps
             Controls.Add(Header("Apps auf dem Fire TV", 400, 125));
-            appList = new ListBox { Location = new Point(400, 155), Size = new Size(440, 210), BackColor = Card, ForeColor = Color.White, BorderStyle = BorderStyle.None };
+            MakeButton("Live-Ansicht: Apps verschieben und ausblenden", 400, 155, 440, delegate { OpenLive(); }, true);
+            appList = new ListBox { Location = new Point(400, 201), Size = new Size(440, 164), BackColor = Card, ForeColor = Color.White, BorderStyle = BorderStyle.None };
             Controls.Add(appList);
             MakeButton("Liste aktualisieren", 400, 372, 140, delegate { Do("Apps laden", LoadApps); }, false);
             MakeButton("APK installieren ...", 548, 372, 140, delegate { InstallApkDialog(); }, false);
             MakeButton("Deinstallieren", 696, 372, 144, delegate { UninstallSelected(); }, false);
 
-            MakeButton("Nach Updates suchen", 696, 14, 144, delegate { SelfUpdate.Check(this, dataDir, true, Log); }, false);
+            MakeButton("Nach Updates suchen", 656, 14, 184, delegate { SelfUpdate.Check(this, dataDir, true, Log); }, false);
 
             logBox = new TextBox { Location = new Point(22, 490), Size = new Size(818, 180), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.Black, ForeColor = Color.LightGray, Font = new Font("Consolas", 9f), BorderStyle = BorderStyle.None };
             Controls.Add(logBox);
@@ -551,6 +552,12 @@ namespace DennLauncher
                     LoadApps();
                 });
             }
+        }
+
+        void OpenLive()
+        {
+            if (ipBox.Text.Trim().Length < 7) { Log("Erst die IP-Adresse eintragen und 'Verbinden' klicken."); return; }
+            new LiveForm(Shell, Dev, dataDir).Show(this);
         }
 
         void LoadApps()
