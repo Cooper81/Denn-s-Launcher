@@ -103,6 +103,9 @@ class MainActivity : Activity() {
         col.addView(button("Denn's IPTV APP installieren / aktualisieren", true) { run("Denn's IPTV APP") { installIptv() } }, lp())
 
         col.addView(header("Apps auf dem Fire TV"))
+        col.addView(button("Live-Ansicht: Apps verschieben und ausblenden", true) {
+            if (dadb == null) log("Erst 'Verbinden' tippen.") else startActivity(Intent(this, LiveActivity::class.java))
+        }, lp())
         col.addView(button("Apps anzeigen / deinstallieren", false) { run("Apps laden") { showApps() } }, lp())
         col.addView(button("APK vom Handy installieren ...", false) { pick("*/*", REQ_APK) }, lp())
 
@@ -204,6 +207,7 @@ class MainActivity : Activity() {
         log("Verbinde mit $host:$port ... (am TV ggf. 'Immer zulassen' bestätigen)")
         val d = Dadb.create(host, port, keyPair())
         dadb = d
+        Session.dadb = d
         val model = sh("getprop ro.product.model").trim()
         setStatus("Verbunden: $model")
         log("Verbunden: $model, Android ${sh("getprop ro.build.version.release").trim()}")

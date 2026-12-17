@@ -13,8 +13,8 @@ android {
         applicationId = "de.denn.launcher"
         minSdk = 22          // Fire OS 5+
         targetSdk = 30       // bewusst 30: keine Scoped-Storage-Hürden auf Fire OS 7/8
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     // Eigener Signaturschlüssel: ../signing/keystore.properties (siehe signing/LIES-MICH.txt)

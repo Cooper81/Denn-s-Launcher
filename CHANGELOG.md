@@ -2,6 +2,11 @@
 
 Jeder Abschnitt heißt wie die Version. Der Text daraus erscheint im Update-Fenster und auf der Release-Seite.
 
+## 1.2.0
+
+- Neu in der Handy-App: Live-Ansicht des Fire TV. Apps gedrückt halten und ziehen zum Verschieben, antippen zum Ausblenden oder Deinstallieren. Der Fernseher zeigt jede Änderung sofort
+- Dafür braucht das Fire TV den neuen Launcher (im Manager „Launcher installieren / aktualisieren“, oder das Update-Fenster annehmen)
+
 ## 1.1.0
 
 - Launcher und Manager suchen selbst nach Updates und zeigen vorher, was neu ist

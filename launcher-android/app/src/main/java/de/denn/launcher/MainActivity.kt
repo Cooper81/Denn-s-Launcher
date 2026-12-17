@@ -48,6 +48,21 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
+    companion object {
+        /** Laufende Instanz, damit Änderungen des Managers sofort sichtbar werden. */
+        @Volatile var current: MainActivity? = null
+    }
+
+    fun reloadFromRemote() {
+        loadApps()
+        focusFirstTile()
+    }
+
+    override fun onDestroy() {
+        if (current === this) current = null
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("launcher", Context.MODE_PRIVATE)
@@ -80,6 +95,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        current = this
         applyBackground()
         loadApps()
         if (movingPkg == null) focusFirstTile()
