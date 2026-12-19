@@ -2,6 +2,12 @@
 
 Jeder Abschnitt heißt wie die Version. Der Text daraus erscheint im Update-Fenster und auf der Release-Seite.
 
+## 1.4.0
+
+- Neue Hintergründe: Denn's IPTV (Standard), Polarlicht, Sternenhimmel, Berge bei Nacht, Synthwave, Winternacht, dazu die bisherigen Verläufe und das eigene Bild
+- Neue Animationen, immer eine zur Wahl (oder keine): Regen, Schnee, Blasen, Glut, Glühwürmchen, Funkeln, Sternschnuppen
+- Auswahl direkt am Fire TV (Bild-Symbol oben) oder im Manager auf PC und Handy
+
 ## 1.3.0
 
 - Neu im Windows-Manager: Live-Ansicht des Fire TV. Apps ziehen zum Verschieben, anklicken zum Ausblenden oder Deinstallieren, der Fernseher zeigt jede Änderung sofort

@@ -82,7 +82,8 @@ namespace DennLauncher
             MakeButton("Launcher installieren / aktualisieren", 22, y, 340, delegate { Do("Launcher installieren", InstallLauncher); }, true); y += 46;
             MakeButton("Launcher aktivieren (Standard-Home)", 22, y, 340, delegate { Do("Launcher aktivieren", ActivateLauncher); }, false); y += 46;
             MakeButton("Launcher deaktivieren (Amazon-Home zurück)", 22, y, 340, delegate { Do("Launcher deaktivieren", DeactivateLauncher); }, false); y += 46;
-            MakeButton("Hintergrund ändern ...", 22, y, 340, delegate { ChooseBackground(); }, false); y += 46;
+            MakeButton("Design && Effekte ...", 22, y, 167, delegate { OpenStyle(); }, false);
+            MakeButton("Eigenes Bild ...", 195, y, 167, delegate { ChooseBackground(); }, false); y += 46;
             MakeButton("Launcher komplett entfernen", 22, y, 340, delegate { RemoveAll(); }, false); y += 56;
 
             Controls.Add(Header("Denn's IPTV APP", 22, y)); y += 30;
@@ -552,6 +553,12 @@ namespace DennLauncher
                     LoadApps();
                 });
             }
+        }
+
+        void OpenStyle()
+        {
+            if (ipBox.Text.Trim().Length < 7) { Log("Erst die IP-Adresse eintragen und 'Verbinden' klicken."); return; }
+            new StyleForm(Shell).Show(this);
         }
 
         void OpenLive()

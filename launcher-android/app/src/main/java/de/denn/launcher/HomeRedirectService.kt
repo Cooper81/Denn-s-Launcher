@@ -4,11 +4,8 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.graphics.PixelFormat
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -21,7 +18,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import java.io.File
 
 /**
  * Fire OS erlaubt es nicht, den Amazon-Launcher abzuschalten. Dieser Dienst erkennt, wenn der
@@ -150,21 +146,8 @@ class HomeRedirectService : AccessibilityService() {
         return root
     }
 
-    /** Gleicher Hintergrund wie im Launcher (Preset oder vom PC gesendetes Bild). */
-    private fun backgroundDrawable(): Drawable {
-        val prefs = getSharedPreferences("launcher", Context.MODE_PRIVATE)
-        val choice = prefs.getString("bg", "preset:0") ?: "preset:0"
-        val f = File(getExternalFilesDir(null), "background.jpg")
-        if (choice == "custom" && f.exists()) {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(f.path, bounds)
-            val o = BitmapFactory.Options().apply { inSampleSize = 1 }
-            while (bounds.outWidth / o.inSampleSize > 1920) o.inSampleSize *= 2
-            BitmapFactory.decodeFile(f.path, o)?.let { return BitmapDrawable(resources, it) }
-        }
-        val idx = (choice.substringAfter("preset:", "0").toIntOrNull() ?: 0).coerceIn(0, Design.PRESETS.size - 1)
-        return GradientDrawable(GradientDrawable.Orientation.BL_TR, Design.PRESETS[idx].second)
-    }
+    /** Gleicher Hintergrund wie im Launcher (ohne Animationen). */
+    private fun backgroundDrawable(): Drawable = Backgrounds.drawable(this)
 
     override fun onInterrupt() {}
 

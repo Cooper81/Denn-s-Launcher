@@ -41,7 +41,9 @@ Das lässt Amazon nicht auf jedem Gerät zu:
 - Menü-Taste (oder OK lange drücken) auf einer App: Öffnen, Verschieben, Ausblenden, Deinstallieren, App-Info.
 - Verschieben: Pfeiltasten, OK speichert.
 - Ausgeblendete Apps wieder einblenden: Regler-Symbol oben rechts.
-- Hintergrund: Bild-Symbol oben. Eigene Bilder schickst du im Manager mit **Hintergrund ändern …**.
+- Hintergrund und Animation: Bild-Symbol oben, **Links/Rechts** wechselt zwischen den beiden Seiten.
+- Am PC geht das im Manager über **Design & Effekte …**, am Handy über **Hintergrund & Animationen …**.
+  Eigene Bilder schickst du mit **Eigenes Bild …**.
 
 ## Hinweise
 - Der Launcher sammelt keine Daten. Er fragt nur bei GitHub nach neuen Versionen.

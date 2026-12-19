@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ResolveInfo
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -21,6 +20,8 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.widget.ArrayAdapter
+import android.widget.ListView
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -39,6 +40,8 @@ class MainActivity : Activity() {
 
     private lateinit var prefs: SharedPreferences
     private lateinit var bg: ImageView
+    private lateinit var effects: AnimationView
+    private var shownBackground = ""
     private lateinit var rv: RecyclerView
     private lateinit var adapter: AppAdapter
     private val apps = ArrayList<AppEntry>()
@@ -54,6 +57,7 @@ class MainActivity : Activity() {
     }
 
     fun reloadFromRemote() {
+        applyBackground()
         loadApps()
         focusFirstTile()
     }
@@ -73,6 +77,9 @@ class MainActivity : Activity() {
         root.addView(bg, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         root.addView(View(this).apply { setBackgroundColor(Color.argb(60, 0, 0, 0)) },
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+        effects = AnimationView(this)
+        root.addView(effects, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -97,6 +104,7 @@ class MainActivity : Activity() {
         super.onResume()
         current = this
         applyBackground()
+        effects.start()
         loadApps()
         if (movingPkg == null) focusFirstTile()
         // wie in der IPTV-App: kurz nach dem Start nach Updates schauen
@@ -105,6 +113,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        effects.stop()
         rv.removeCallbacks(updateCheck)
     }
 
@@ -435,38 +444,80 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------ Hintergrund
 
-    private fun customBgFile() = File(getExternalFilesDir(null), "background.jpg")
-
+    /** Hintergrund und Animation in einem Dialog; Links/Rechts auf der Fernbedienung wechselt die Seite. */
     private fun showBackgroundDialog() {
-        val names = Design.PRESETS.map { it.first }.toMutableList()
-        names.add("Eigenes Bild (vom PC-Manager gesendet)")
-        AlertDialog.Builder(this).setTitle("Hintergrund").setItems(names.toTypedArray()) { _, i ->
-            if (i < Design.PRESETS.size) {
-                prefs.edit().putString("bg", "preset:$i").apply()
-            } else if (customBgFile().exists()) {
-                prefs.edit().putString("bg", "custom").apply()
+        var page = 0
+        var ids = listOf<String>()
+        val list = ListView(this).apply { choiceMode = ListView.CHOICE_MODE_SINGLE }
+        fun tab() = TextView(this).apply {
+            textSize = 18f; gravity = Gravity.CENTER
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        val tabs = listOf(tab().apply { text = "◀  Hintergrund" }, tab().apply { text = "Animation  ▶" })
+        val head = LinearLayout(this).apply { setPadding(dp(16), dp(12), dp(16), dp(8)) }
+        tabs.forEach { head.addView(it, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(4), 0, dp(4), 0) }) }
+
+        fun show(n: Int) {
+            page = n
+            val entries: List<Pair<String, String>>
+            val current: String
+            if (n == 0) {
+                entries = Backgrounds.list(this)
+                current = Backgrounds.current(this)
             } else {
-                Toast.makeText(this, "Noch kein Bild gesendet – im PC-Manager 'Hintergrund ändern' nutzen", Toast.LENGTH_LONG).show()
+                entries = listOf("" to "Keine") + AnimationView.ALL
+                current = AnimationView.current(this).firstOrNull() ?: ""
+            }
+            ids = entries.map { it.first }
+            list.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_single_choice, entries.map { it.second })
+            val checked = ids.indexOf(current).coerceAtLeast(0)
+            list.setItemChecked(checked, true)
+            list.setSelection(checked)
+            tabs.forEachIndexed { i, t ->
+                val on = i == n
+                t.setTextColor(if (on) Design.BG_DARK else Design.TEXT)
+                t.setTypeface(null, if (on) Typeface.BOLD else Typeface.NORMAL)
+                t.background = if (on) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, Design.GRADIENT)
+                    .apply { cornerRadius = dp(14).toFloat() } else null
+            }
+        }
+
+        list.setOnItemClickListener { _, _, i, _ ->
+            if (page == 0) {
+                prefs.edit().putString("bg", ids[i]).apply()
+            } else {
+                prefs.edit().putStringSet("anim", if (ids[i].isEmpty()) HashSet() else hashSetOf(ids[i])).apply()
             }
             applyBackground()
-        }.show()
+        }
+        tabs.forEachIndexed { i, t -> t.setOnClickListener { show(i) } }
+        show(0)
+
+        val dialog = AlertDialog.Builder(this).setCustomTitle(head).setView(list).setPositiveButton("Fertig", null).create()
+        dialog.setOnKeyListener { _, code, event ->
+            if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return@setOnKeyListener false
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                show(if (code == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else 0)
+                list.requestFocus()
+            }
+            true
+        }
+        dialog.show()
+        list.requestFocus()
     }
 
     private fun applyBackground() {
-        val f = customBgFile()
-        // Neues Bild vom PC-Manager? -> automatisch übernehmen
+        val f = Backgrounds.customFile(this)
+        // neu vom Manager geschicktes Bild automatisch übernehmen
         if (f.exists() && f.lastModified() != prefs.getLong("bg_stamp", 0L)) {
             prefs.edit().putString("bg", "custom").putLong("bg_stamp", f.lastModified()).apply()
         }
-        val choice = prefs.getString("bg", "preset:0") ?: "preset:0"
-        if (choice == "custom" && f.exists()) {
-            val o = BitmapFactory.Options().apply { inSampleSize = 1 }
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(f.path, bounds)
-            while (bounds.outWidth / o.inSampleSize > 2400) o.inSampleSize *= 2
-            BitmapFactory.decodeFile(f.path, o)?.let { bg.setImageBitmap(it); return }
+        val choice = Backgrounds.current(this)
+        val key = if (choice == "custom") "custom${f.lastModified()}" else choice
+        if (key != shownBackground) {
+            shownBackground = key
+            bg.setImageDrawable(Backgrounds.drawable(this, choice))
         }
-        val idx = (choice.substringAfter("preset:", "0").toIntOrNull() ?: 0).coerceIn(0, Design.PRESETS.size - 1)
-        bg.setImageDrawable(GradientDrawable(GradientDrawable.Orientation.BL_TR, Design.PRESETS[idx].second))
+        effects.setEffects(AnimationView.current(this))
     }
 }

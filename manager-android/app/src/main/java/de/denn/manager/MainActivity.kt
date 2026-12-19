@@ -96,7 +96,10 @@ class MainActivity : Activity() {
         col.addView(button("Launcher installieren / aktualisieren", true) { run("Launcher installieren") { installLauncher() } }, lp())
         col.addView(button("Launcher aktivieren (Standard-Home)", false) { run("Launcher aktivieren") { activate() } }, lp())
         col.addView(button("Launcher deaktivieren (Amazon-Home zurück)", false) { run("Launcher deaktivieren") { deactivate() } }, lp())
-        col.addView(button("Hintergrund ändern ...", false) { pick("image/*", REQ_BG) }, lp())
+        col.addView(button("Hintergrund & Animationen ...", true) {
+            if (dadb == null) log("Erst 'Verbinden' tippen.") else StyleDialog(this).open()
+        }, lp())
+        col.addView(button("Eigenes Bild als Hintergrund ...", false) { pick("image/*", REQ_BG) }, lp())
         col.addView(button("Launcher komplett entfernen", false) { confirm("Launcher vom Fire TV komplett entfernen?\nDer Amazon-Launcher wird wieder aktiviert; Einstellungen und Hintergrund des Launchers werden gelöscht.") { run("Launcher entfernen") { removeAll() } } }, lp())
 
         col.addView(header("Denn's IPTV APP"))

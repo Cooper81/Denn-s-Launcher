@@ -27,7 +27,8 @@ class RemoteReceiver : BroadcastReceiver() {
         Thread {
             try {
                 if (cmd == "apply") apply(context, intent)
-                if (cmd == "export" || cmd == "apply") export(context, icons = cmd == "export" && intent.getBooleanExtra("icons", false))
+                if (cmd == "style") style(context, intent)
+                if (cmd == "export" || cmd == "apply" || cmd == "style") export(context, icons = cmd == "export" && intent.getBooleanExtra("icons", false))
                 result.resultData = "ok"
             } catch (e: Exception) {
                 result.resultData = "error: ${e.message}"
@@ -47,6 +48,15 @@ class RemoteReceiver : BroadcastReceiver() {
             .putString("order", (order + hidden).joinToString(","))
             .commit()
         // läuft der Launcher gerade, sieht man die Änderung sofort auf dem Fernseher
+        MainActivity.current?.runOnUiThread { MainActivity.current?.reloadFromRemote() }
+    }
+
+    /** Hintergrund und Animationen setzen: --es bg <Kennung>, --es anim "snow" bzw. "-" (nur ein Effekt). */
+    private fun style(context: Context, intent: Intent) {
+        val edit = context.getSharedPreferences("launcher", Context.MODE_PRIVATE).edit()
+        intent.getStringExtra("bg")?.let { id -> if (Backgrounds.list(context).any { it.first == id }) edit.putString("bg", id) }
+        intent.getStringExtra("anim")?.let { edit.putStringSet("anim", HashSet(csv(it).take(1))) }
+        edit.commit()
         MainActivity.current?.runOnUiThread { MainActivity.current?.reloadFromRemote() }
     }
 
@@ -72,7 +82,11 @@ class RemoteReceiver : BroadcastReceiver() {
         for (p in visible) list.put(JSONObject().put("p", p).put("l", label(p)).put("h", 0))
         for (p in hiddenList) list.put(JSONObject().put("p", p).put("l", label(p)).put("h", 1))
         val dir = File(context.getExternalFilesDir(null), "remote").apply { mkdirs() }
-        File(dir, "state.json").writeText(JSONObject().put("version", BuildConfigVersion.of(context)).put("apps", list).toString())
+        fun choices(items: List<Pair<String, String>>) = JSONArray().also { a -> items.forEach { a.put(JSONObject().put("id", it.first).put("name", it.second)) } }
+        val state = JSONObject().put("version", BuildConfigVersion.of(context)).put("apps", list)
+            .put("bg", Backgrounds.current(context)).put("anim", JSONArray(AnimationView.current(context).toList()))
+            .put("backgrounds", choices(Backgrounds.list(context))).put("animations", choices(AnimationView.ALL))
+        File(dir, "state.json").writeText(state.toString())
 
         val zip = File(dir, "icons.zip")
         if (icons || !zip.exists()) {
