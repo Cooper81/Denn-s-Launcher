@@ -47,7 +47,7 @@ namespace DennLauncher
         public MainForm()
         {
             Text = "Denn's Launcher Manager - Fire TV";
-            ClientSize = new Size(860, 690);
+            ClientSize = new Size(860, 736);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Bg; ForeColor = Color.White;
             Font = new Font("Segoe UI", 10f);
@@ -86,8 +86,9 @@ namespace DennLauncher
             MakeButton("Eigenes Bild ...", 195, y, 167, delegate { ChooseBackground(); }, false); y += 46;
             MakeButton("Launcher komplett entfernen", 22, y, 340, delegate { RemoveAll(); }, false); y += 56;
 
-            Controls.Add(Header("Denn's IPTV APP", 22, y)); y += 30;
-            MakeButton("Denn's IPTV APP installieren / aktualisieren", 22, y, 340, delegate { InstallIptv(); }, true);
+            Controls.Add(Header("Denn's Apps", 22, y)); y += 30;
+            MakeButton("Denn's IPTV APP installieren / aktualisieren", 22, y, 340, delegate { InstallIptv(); }, true); y += 46;
+            MakeButton("Denn's Downloader installieren / aktualisieren", 22, y, 340, delegate { InstallDownloader(); }, true);
 
             // Rechte Spalte: Apps
             Controls.Add(Header("Apps auf dem Fire TV", 400, 125));
@@ -101,7 +102,7 @@ namespace DennLauncher
 
             MakeButton("Nach Updates suchen", 656, 14, 184, delegate { SelfUpdate.Check(this, dataDir, true, Log); }, false);
 
-            logBox = new TextBox { Location = new Point(22, 490), Size = new Size(818, 180), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.Black, ForeColor = Color.LightGray, Font = new Font("Consolas", 9f), BorderStyle = BorderStyle.None };
+            logBox = new TextBox { Location = new Point(22, 536), Size = new Size(818, 180), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.Black, ForeColor = Color.LightGray, Font = new Font("Consolas", 9f), BorderStyle = BorderStyle.None };
             Controls.Add(logBox);
         }
 
@@ -426,36 +427,47 @@ namespace DennLauncher
 
         void InstallIptv()
         {
-            Do("Denn's IPTV APP installieren (aktuelle Version)", delegate
+            InstallRelease("Denn's IPTV", IptvRepo, IptvPkg, "iptv");
+        }
+
+        void InstallDownloader()
+        {
+            InstallRelease("Denn's Downloader", "Cooper81/Denn-s-Downloader", "de.cooper81.denns_downloader", "downloader");
+        }
+
+        // Neuestes GitHub-Release einer App holen und auf dem Fire TV installieren.
+        void InstallRelease(string appName, string repo, string pkg, string key)
+        {
+            Do(appName + " installieren (aktuelle Version)", delegate
             {
                 if (!Ready()) return;
                 string apk = null;
-                try { apk = DownloadLatestIptv(); }
+                try { apk = DownloadLatest(repo, key); }
                 catch (Exception ex)
                 {
                     Log("GitHub nicht erreichbar: " + ex.Message);
-                    string local = Path.Combine(baseDir, "iptv.apk");
-                    if (File.Exists(local)) { Log("Nutze mitgelieferte iptv.apk (evtl. nicht aktuell)."); apk = local; }
+                    string local = Path.Combine(baseDir, key + ".apk");
+                    if (File.Exists(local)) { Log("Nutze mitgelieferte " + key + ".apk (evtl. nicht aktuell)."); apk = local; }
                 }
                 if (apk == null) { Log("Keine APK verfügbar - Installation abgebrochen."); return; }
-                string before = InstalledVersion();
+                string before = InstalledVersion(pkg);
                 Log("Installiere " + Path.GetFileName(apk) + " ...");
                 string res = Dev("install -r \"" + apk + "\"");
                 Log(res);
-                string after = InstalledVersion();
+                string after = InstalledVersion(pkg);
                 if (res.Contains("INSTALL_FAILED_OLDER_SDK"))
-                    Log("FEHLER: Diese Version von Denn's IPTV braucht eine neuere Android-Version, als dieses Fire TV hat (Android " + Shell("getprop ro.build.version.release").Trim() + "). Installation nicht möglich.");
+                    Log("FEHLER: Diese Version von " + appName + " braucht eine neuere Android-Version, als dieses Fire TV hat (Android " + Shell("getprop ro.build.version.release").Trim() + "). Installation nicht möglich.");
                 else if (!res.Contains("Success") || after.Length == 0)
                     Log("FEHLER: Installation fehlgeschlagen (siehe oben).");
                 else
-                    Log("Denn's IPTV: " + (before.Length == 0 ? "neu installiert" : "vorher " + before) + " -> jetzt " + after);
+                    Log(appName + ": " + (before.Length == 0 ? "neu installiert" : "vorher " + before) + " -> jetzt " + after);
                 LoadApps();
             });
         }
 
-        string InstalledVersion()
+        string InstalledVersion(string pkg)
         {
-            string r = Shell("dumpsys package " + IptvPkg);
+            string r = Shell("dumpsys package " + pkg);
             foreach (string line in r.Split('\n'))
             {
                 string t = line.Trim();
@@ -465,7 +477,7 @@ namespace DennLauncher
         }
 
         // Lädt die zur CPU des Fire TV passende APK des neuesten GitHub-Releases und prüft die SHA-256-Summe.
-        string DownloadLatestIptv()
+        string DownloadLatest(string repo, string key)
         {
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             string abis = Shell("getprop ro.product.cpu.abilist");
@@ -476,7 +488,7 @@ namespace DennLauncher
             using (WebClient wc = new WebClient())
             {
                 wc.Headers[HttpRequestHeader.UserAgent] = "DennLauncherManager";
-                json = wc.DownloadString("https://api.github.com/repos/" + IptvRepo + "/releases/latest");
+                json = wc.DownloadString("https://api.github.com/repos/" + repo + "/releases/latest");
             }
             System.Web.Script.Serialization.JavaScriptSerializer js = new System.Web.Script.Serialization.JavaScriptSerializer();
             js.MaxJsonLength = int.MaxValue;
@@ -495,7 +507,7 @@ namespace DennLauncher
             }
             if (url == null) throw new Exception("Keine APK für " + abi + " im Release " + tag);
 
-            string cacheDir = Path.Combine(dataDir, "iptv");
+            string cacheDir = Path.Combine(dataDir, key);
             Directory.CreateDirectory(cacheDir);
             string file = Path.Combine(cacheDir, name);
             string expected = null;

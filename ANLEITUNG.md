@@ -45,6 +45,10 @@ Das lässt Amazon nicht auf jedem Gerät zu:
 - Am PC geht das im Manager über **Design & Effekte …**, am Handy über **Hintergrund & Animationen …**.
   Eigene Bilder schickst du mit **Eigenes Bild …**.
 
+## Denn's Apps
+Im Manager (PC oder Handy) installieren die Buttons unter **Denn's Apps** die neueste Version von
+Denn's IPTV und Denn's Downloader auf dem Fire TV. Beide brauchen Android 7 oder neuer.
+
 ## App von einer Adresse installieren
 Am Fire TV: Plus-Symbol oben → **App von URL installieren**. Im Manager (PC oder Handy) gibt es den Button
 mit demselben Namen. Die Adresse muss mit https beginnen und direkt auf eine APK zeigen.

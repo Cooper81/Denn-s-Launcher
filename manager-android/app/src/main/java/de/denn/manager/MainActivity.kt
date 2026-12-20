@@ -102,8 +102,9 @@ class MainActivity : Activity() {
         col.addView(button("Eigenes Bild als Hintergrund ...", false) { pick("image/*", REQ_BG) }, lp())
         col.addView(button("Launcher komplett entfernen", false) { confirm("Launcher vom Fire TV komplett entfernen?\nDer Amazon-Launcher wird wieder aktiviert; Einstellungen und Hintergrund des Launchers werden gelöscht.") { run("Launcher entfernen") { removeAll() } } }, lp())
 
-        col.addView(header("Denn's IPTV APP"))
-        col.addView(button("Denn's IPTV APP installieren / aktualisieren", true) { run("Denn's IPTV APP") { installIptv() } }, lp())
+        col.addView(header("Denn's Apps"))
+        col.addView(button("Denn's IPTV APP installieren / aktualisieren", true) { run("Denn's IPTV APP") { installRelease("Denn's IPTV", IPTV_REPO, IPTV_PKG) } }, lp())
+        col.addView(button("Denn's Downloader installieren / aktualisieren", true) { run("Denn's Downloader") { installRelease("Denn's Downloader", "Cooper81/Denn-s-Downloader", "de.cooper81.denns_downloader") } }, lp())
 
         col.addView(header("Apps auf dem Fire TV"))
         col.addView(button("Live-Ansicht: Apps verschieben und ausblenden", true) {
@@ -369,22 +370,23 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ Denn's IPTV APP
 
-    private fun installedIptvVersion(): String =
-        sh("dumpsys package $IPTV_PKG").lines().map { it.trim() }.firstOrNull { it.startsWith("versionName=") }?.substring(12) ?: ""
+    private fun installedVersion(pkg: String): String =
+        sh("dumpsys package $pkg").lines().map { it.trim() }.firstOrNull { it.startsWith("versionName=") }?.substring(12) ?: ""
 
-    private fun installIptv() {
+    /** Neuestes GitHub-Release einer App holen und auf dem Fire TV installieren. */
+    private fun installRelease(appName: String, repo: String, pkg: String) {
         if (!ready()) return
         val abi = if (sh("getprop ro.product.cpu.abilist").contains("arm64-v8a")) "arm64-v8a" else "armeabi-v7a"
         log("CPU-Architektur des Fire TV: $abi")
-        val apk = try { downloadIptv(abi) } catch (e: Exception) { log("Download fehlgeschlagen: ${e.message}"); return }
-        val before = installedIptvVersion()
+        val apk = try { downloadRelease(repo, abi) } catch (e: Exception) { log("Download fehlgeschlagen: ${e.message}"); return }
+        val before = installedVersion(pkg)
         val res = installApk(apk); log(res)
-        val after = installedIptvVersion()
+        val after = installedVersion(pkg)
         when {
             res.contains("INSTALL_FAILED_OLDER_SDK") ->
-                log("FEHLER: Diese Version von Denn's IPTV braucht eine neuere Android-Version, als dieses Fire TV hat (Android ${sh("getprop ro.build.version.release").trim()}).")
+                log("FEHLER: Diese Version von $appName braucht eine neuere Android-Version, als dieses Fire TV hat (Android ${sh("getprop ro.build.version.release").trim()}).")
             !res.contains("Success") || after.isEmpty() -> log("FEHLER: Installation fehlgeschlagen (siehe oben).")
-            else -> log("Denn's IPTV: " + (if (before.isEmpty()) "neu installiert" else "vorher $before") + " -> jetzt $after")
+            else -> log("$appName: " + (if (before.isEmpty()) "neu installiert" else "vorher $before") + " -> jetzt $after")
         }
     }
 
@@ -396,8 +398,8 @@ class MainActivity : Activity() {
 
     private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
-    private fun downloadIptv(abi: String): File {
-        val rel = JSONObject(String(httpGet("https://api.github.com/repos/$IPTV_REPO/releases/latest")))
+    private fun downloadRelease(repo: String, abi: String): File {
+        val rel = JSONObject(String(httpGet("https://api.github.com/repos/$repo/releases/latest")))
         val tag = rel.getString("tag_name"); log("Neuestes Release: $tag")
         var url: String? = null; var name: String? = null; var sums: String? = null
         val assets = rel.getJSONArray("assets")
@@ -418,7 +420,7 @@ class MainActivity : Activity() {
             if (sha256(data) != expected) throw Exception("Prüfsumme stimmt nicht - Download verworfen.")
             log("Prüfsumme (SHA-256) stimmt.")
         }
-        return File(cacheDir, "iptv.apk").also { it.writeBytes(data) }
+        return File(cacheDir, "release.apk").also { it.writeBytes(data) }
     }
 
     // ------------------------------------------------------------------ Apps
