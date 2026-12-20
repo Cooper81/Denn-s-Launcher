@@ -2,6 +2,10 @@
 
 Jeder Abschnitt heißt wie die Version. Der Text daraus erscheint im Update-Fenster und auf der Release-Seite.
 
+## 1.6.1
+
+- Neu installierte oder entfernte Apps erscheinen sofort im Launcher, auch wenn er gerade offen ist
+
 ## 1.6.0
 
 - Neu in beiden Managern: Denn's Downloader auf dem Fire TV installieren und aktualisieren, immer in der neuesten Version

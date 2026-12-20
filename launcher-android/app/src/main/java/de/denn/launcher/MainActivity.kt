@@ -2,6 +2,8 @@ package de.denn.launcher
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -60,6 +62,19 @@ class MainActivity : Activity() {
         @Volatile var current: MainActivity? = null
     }
 
+    /** Wird eine App installiert oder entfernt, während der Launcher offen ist, kommt kein onResume. */
+    private val packageChanges = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (movingPkg != null) return
+            val focused = rv.focusedChild?.let { rv.getChildAdapterPosition(it) } ?: -1
+            loadApps()
+            // der Cursor bleibt, wo er war
+            if (focused >= 0) rv.post {
+                rv.findViewHolderForAdapterPosition(focused.coerceAtMost(apps.size - 1))?.itemView?.requestFocus()
+            }
+        }
+    }
+
     fun reloadFromRemote() {
         applyBackground()
         loadApps()
@@ -67,6 +82,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        unregisterReceiver(packageChanges)
         if (current === this) current = null
         super.onDestroy()
     }
@@ -102,6 +118,12 @@ class MainActivity : Activity() {
         content.addView(rv, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(content)
         setContentView(root)
+        registerReceiver(packageChanges, IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
+            addDataScheme("package")
+        })
     }
 
     override fun onResume() {
