@@ -2,6 +2,10 @@
 
 Jeder Abschnitt heißt wie die Version. Der Text daraus erscheint im Update-Fenster und auf der Release-Seite.
 
+## 1.5.1
+
+- Neues Update-Fenster im Aussehen von Denn's IPTV, mit Fortschrittsbalken
+
 ## 1.5.0
 
 - Apps direkt von einer Adresse installieren: am Fire TV über das Plus-Symbol, in beiden Managern über „App von URL installieren“. Nur https-Adressen, die direkt auf eine APK zeigen
