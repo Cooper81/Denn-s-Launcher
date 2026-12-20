@@ -32,6 +32,10 @@ import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import de.denn.update.Updater
+import de.denn.update.UrlDownload
+import java.util.concurrent.atomic.AtomicBoolean
+import android.text.InputType
+import android.widget.EditText
 import java.io.File
 
 class AppEntry(val pkg: String, val label: String, val ri: ResolveInfo, val launch: Intent)
@@ -406,13 +410,49 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------ Installieren
 
     private fun showInstallDialog() {
-        val items = arrayOf("Amazon Appstore öffnen", "APK aus Download-Ordner installieren")
+        val items = arrayOf("Amazon Appstore öffnen", "APK aus Download-Ordner installieren", "App von URL installieren …")
         AlertDialog.Builder(this).setTitle("Apps installieren").setItems(items) { _, i ->
             when (i) {
                 0 -> openAppstore()
                 1 -> showApkList()
+                2 -> showUrlDialog()
             }
         }.show()
+    }
+
+    private fun showUrlDialog() {
+        val box = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            hint = "https://…/app.apk"
+            setSingleLine()
+            setText(prefs.getString("url", ""))
+        }
+        AlertDialog.Builder(this).setTitle("App von URL installieren").setView(box)
+            .setPositiveButton("Laden") { _, _ -> installFromUrl(box.text.toString()) }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+        box.requestFocus()
+    }
+
+    private fun installFromUrl(url: String) {
+        prefs.edit().putString("url", url).apply()
+        val cancelled = AtomicBoolean(false)
+        val progress = AlertDialog.Builder(this).setTitle("App von URL installieren").setMessage("Wird geladen …")
+            .setCancelable(false)
+            .setNegativeButton("Abbrechen") { _, _ -> cancelled.set(true) }
+            .show()
+        Thread {
+            try {
+                val dir = File(getExternalFilesDir(null), "update")
+                val file = UrlDownload.fetch(url, dir, cancelled) { p -> runOnUiThread { progress.setMessage("Wird geladen … $p %") } }
+                runOnUiThread { progress.dismiss(); if (file != null) Updater.install(this, file) }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    progress.dismiss()
+                    Toast.makeText(this, "Download fehlgeschlagen: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
     }
 
     private fun openAppstore() {

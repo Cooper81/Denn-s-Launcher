@@ -111,6 +111,7 @@ class MainActivity : Activity() {
         }, lp())
         col.addView(button("Apps anzeigen / deinstallieren", false) { run("Apps laden") { showApps() } }, lp())
         col.addView(button("APK vom Handy installieren ...", false) { pick("*/*", REQ_APK) }, lp())
+        col.addView(button("App von URL installieren ...", false) { askUrl() }, lp())
 
         col.addView(header("Manager"))
         col.addView(button("Nach Updates suchen", false) { updater.check(manual = true) }, lp())
@@ -171,6 +172,35 @@ class MainActivity : Activity() {
             try { log("> $name"); work() } catch (e: Exception) { log("FEHLER: ${e.message ?: e.javaClass.simpleName}") }
             finally { busy(false) }
         }.start()
+    }
+
+    private fun askUrl() {
+        val box = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            hint = "https://…/app.apk"
+            setSingleLine()
+            setText(prefs.getString("url", ""))
+        }
+        AlertDialog.Builder(this).setTitle("App von URL installieren").setView(box)
+            .setPositiveButton("Installieren") { _, _ ->
+                val url = box.text.toString()
+                prefs.edit().putString("url", url).apply()
+                run("Von URL installieren") { installFromUrl(url) }
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+    }
+
+    private fun installFromUrl(url: String) {
+        if (!ready()) return
+        log("Lade ${de.denn.update.UrlDownload.normalize(url)}")
+        var last = 0
+        val apk = de.denn.update.UrlDownload.fetch(url, File(cacheDir, "url")) { p ->
+            if (p >= last + 25) { last = p; log("$p %") }
+        } ?: return
+        log(installApk(apk))
+        apk.delete()
+        showAppsSilently()
     }
 
     private fun pick(mime: String, req: Int) {

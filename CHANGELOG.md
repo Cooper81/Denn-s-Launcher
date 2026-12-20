@@ -2,6 +2,10 @@
 
 Jeder Abschnitt heißt wie die Version. Der Text daraus erscheint im Update-Fenster und auf der Release-Seite.
 
+## 1.5.0
+
+- Apps direkt von einer Adresse installieren: am Fire TV über das Plus-Symbol, in beiden Managern über „App von URL installieren“. Nur https-Adressen, die direkt auf eine APK zeigen
+
 ## 1.4.0
 
 - Neue Hintergründe: Denn's IPTV (Standard), Polarlicht, Sternenhimmel, Berge bei Nacht, Synthwave, Winternacht, dazu die bisherigen Verläufe und das eigene Bild

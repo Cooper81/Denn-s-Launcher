@@ -31,6 +31,22 @@ class Updater(private val activity: Activity, private val asset: String) {
         private const val PAUSE_MS = 6 * 60 * 60 * 1000L
         private var lastCheck = 0L
 
+        /** Android-Installer für eine heruntergeladene APK öffnen. */
+        fun install(activity: Activity, file: File) {
+            // Vor Android 7 versteht der Installer nur file:-Adressen
+            val uri = if (Build.VERSION.SDK_INT < 24) Uri.fromFile(file)
+            else FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
+            try {
+                activity.startActivity(
+                    Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (e: Exception) {
+                Toast.makeText(activity, "Installer nicht gefunden: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+
         fun isNewer(remote: String, local: String): Boolean {
             val r = remote.trimStart('v').split('.').map { it.toIntOrNull() ?: 0 }
             val l = local.trimStart('v').split('.').map { it.toIntOrNull() ?: 0 }
@@ -148,26 +164,11 @@ class Updater(private val activity: Activity, private val asset: String) {
                     file.delete()
                     throw Exception("Prüfsumme stimmt nicht - Download verworfen.")
                 }
-                activity.runOnUiThread { dialog.dismiss(); install(file) }
+                activity.runOnUiThread { dialog.dismiss(); install(activity, file) }
             } catch (e: Exception) {
                 activity.runOnUiThread { dialog.dismiss() }
                 toast("Update fehlgeschlagen: ${e.message}")
             }
         }.start()
-    }
-
-    private fun install(file: File) {
-        // Vor Android 7 versteht der Installer nur file:-Adressen
-        val uri = if (Build.VERSION.SDK_INT < 24) Uri.fromFile(file)
-        else FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
-        try {
-            activity.startActivity(
-                Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        } catch (e: Exception) {
-            toast("Installer nicht gefunden: ${e.message}")
-        }
     }
 }

@@ -46,7 +46,7 @@ der alles per WLAN einrichtet.
 | <img src="docs/icons/dpad.png" width="22" height="22" align="top" alt=""> **Live-Ansicht** | In Handy-App und Windows-Manager Apps per Ziehen verschieben, ausblenden oder deinstallieren, der Fernseher zeigt es sofort. |
 | <img src="docs/icons/handy.png" width="22" height="22" align="top" alt=""> **Ohne PC** | Die Android-App richtet das Fire TV direkt vom Handy aus ein. |
 | <img src="docs/icons/download.png" width="22" height="22" align="top" alt=""> **Denn's IPTV** | Installiert immer die neueste Version der IPTV-App. |
-| <img src="docs/icons/profile.png" width="22" height="22" align="top" alt=""> **App-Verwaltung** | Apps mit Namen auflisten, deinstallieren, eigene APKs installieren. |
+| <img src="docs/icons/profile.png" width="22" height="22" align="top" alt=""> **App-Verwaltung** | Apps mit Namen auflisten, deinstallieren, eigene APKs installieren, auch direkt von einer https-Adresse. |
 | <img src="docs/icons/leicht.png" width="22" height="22" align="top" alt=""> **Leicht** | Läuft ab Fire OS 5, sammelt keine Daten. |
 | <img src="docs/icons/download.png" width="22" height="22" align="top" alt=""> **Selbst-Update** | Launcher und Manager zeigen, was neu ist, und laden die neue Version. |
 

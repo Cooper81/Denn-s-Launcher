@@ -45,6 +45,11 @@ Das lässt Amazon nicht auf jedem Gerät zu:
 - Am PC geht das im Manager über **Design & Effekte …**, am Handy über **Hintergrund & Animationen …**.
   Eigene Bilder schickst du mit **Eigenes Bild …**.
 
+## App von einer Adresse installieren
+Am Fire TV: Plus-Symbol oben → **App von URL installieren**. Im Manager (PC oder Handy) gibt es den Button
+mit demselben Namen. Die Adresse muss mit https beginnen und direkt auf eine APK zeigen.
+Installiere nur Apps aus Quellen, denen du vertraust.
+
 ## Hinweise
 - Der Launcher sammelt keine Daten. Er fragt nur bei GitHub nach neuen Versionen.
 - Updates: Launcher und Manager melden sich selbst, zeigen was neu ist und laden die neue Version

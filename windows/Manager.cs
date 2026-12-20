@@ -94,6 +94,7 @@ namespace DennLauncher
             MakeButton("Live-Ansicht: Apps verschieben und ausblenden", 400, 155, 440, delegate { OpenLive(); }, true);
             appList = new ListBox { Location = new Point(400, 201), Size = new Size(440, 164), BackColor = Card, ForeColor = Color.White, BorderStyle = BorderStyle.None };
             Controls.Add(appList);
+            MakeButton("App von URL installieren ...", 400, 418, 440, delegate { InstallUrlDialog(); }, false);
             MakeButton("Liste aktualisieren", 400, 372, 140, delegate { Do("Apps laden", LoadApps); }, false);
             MakeButton("APK installieren ...", 548, 372, 140, delegate { InstallApkDialog(); }, false);
             MakeButton("Deinstallieren", 696, 372, 144, delegate { UninstallSelected(); }, false);
@@ -537,6 +538,57 @@ namespace DennLauncher
                 foreach (byte b in sha.ComputeHash(fs)) sb.Append(b.ToString("x2"));
                 return sb.ToString();
             }
+        }
+
+        void InstallUrlDialog()
+        {
+            using (Form f = new Form())
+            {
+                f.Text = "App von URL installieren";
+                f.ClientSize = new Size(560, 130);
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.FormBorderStyle = FormBorderStyle.FixedDialog; f.MaximizeBox = false; f.MinimizeBox = false;
+                f.BackColor = Bg; f.ForeColor = Color.White; f.Font = Font;
+                f.Controls.Add(new Label { Text = "Adresse der APK (https):", Location = new Point(14, 14), AutoSize = true });
+                TextBox box = new TextBox { Location = new Point(16, 42), Width = 528, BackColor = Card, ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle, Text = ReadSetting("url", "") };
+                Button ok = new Button { Text = "Installieren", Location = new Point(304, 82), Size = new Size(116, 34), DialogResult = DialogResult.OK, FlatStyle = FlatStyle.Flat, BackColor = Card };
+                Button cancel = new Button { Text = "Abbrechen", Location = new Point(428, 82), Size = new Size(116, 34), DialogResult = DialogResult.Cancel, FlatStyle = FlatStyle.Flat, BackColor = Card };
+                f.Controls.Add(box); f.Controls.Add(ok); f.Controls.Add(cancel);
+                f.AcceptButton = ok; f.CancelButton = cancel;
+                if (f.ShowDialog(this) != DialogResult.OK) return;
+                string url = box.Text.Trim();
+                if (url.Length == 0) return;
+                WriteSetting("url", url);
+                Do("Von URL installieren", delegate
+                {
+                    if (!Ready()) return;
+                    string apk = DownloadApk(url);
+                    Log(Dev("install -r \"" + apk + "\""));
+                    File.Delete(apk);
+                    LoadApps();
+                });
+            }
+        }
+
+        // Nur https; die Datei muss eine APK sein (ZIP-Archiv, beginnt mit "PK").
+        string DownloadApk(string url)
+        {
+            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) throw new Exception("Nur https-Adressen sind erlaubt (http ist unverschlüsselt).");
+            if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) url = "https://" + url;
+            ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+            Log("Lade " + url);
+            string file = Path.Combine(Path.GetTempPath(), "denn_url.apk");
+            using (WebClient wc = new WebClient())
+            {
+                wc.Headers[HttpRequestHeader.UserAgent] = "DennLauncherManager";
+                wc.DownloadFile(url, file);
+            }
+            using (FileStream fs = File.OpenRead(file))
+            {
+                if (fs.ReadByte() != 'P' || fs.ReadByte() != 'K') throw new Exception("Das ist keine APK. Die Adresse muss direkt auf die Datei zeigen.");
+            }
+            Log((new FileInfo(file).Length / 1024) + " KB geladen, installiere ...");
+            return file;
         }
 
         void InstallApkDialog()
